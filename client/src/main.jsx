@@ -10,6 +10,7 @@ import './styles/guide.css';
 import './styles/tutor.css';
 import './styles/history.css';
 import './styles/achievements.css';
+import './styles/journal.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

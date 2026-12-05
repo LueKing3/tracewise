@@ -1,0 +1,238 @@
+/* Floating Learning Journal / Quick Notes.
+   Completely isolated styles and independent panel transition, matching
+   TraceWise's dark charcoal, brushed metal, and champagne-gold tokens. */
+
+.journal-root {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.journal-fab,
+.journal-panel {
+  pointer-events: auto;
+}
+
+/* ---------- Floating circular trigger ---------- */
+
+.journal-fab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background:
+    var(--metal-key) padding-box,
+    var(--rim-gold-soft) border-box;
+  box-shadow:
+    var(--depth-float-hi),
+    0 0 18px rgba(0, 0, 0, 0.75);
+  color: var(--gold-hi);
+  cursor: pointer;
+  transition:
+    transform var(--t-micro) var(--ease-out),
+    box-shadow var(--t-micro) var(--ease-out),
+    filter var(--t-micro) var(--ease-out);
+}
+
+.journal-fab__icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* Subtle gold indicator dot when notes are saved */
+.journal-fab[data-has-notes='true']::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold-pale);
+  box-shadow: 0 0 6px rgba(243, 231, 201, 0.75);
+}
+
+@media (hover: hover) {
+  .journal-fab:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+}
+
+.journal-fab:active {
+  transform: translateY(1px);
+}
+
+.journal-fab[data-open='true'] {
+  background:
+    var(--metal-plate) padding-box,
+    linear-gradient(180deg, #f6ecd2, #6f5730) border-box;
+  color: var(--ink);
+}
+
+/* ---------- Compact floating journal panel ---------- */
+
+.journal-panel {
+  width: min(380px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: min(460px, calc(100dvh - 100px - env(safe-area-inset-bottom)));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  transform-origin: bottom right;
+  animation: journal-enter 220ms var(--ease-out) backwards;
+}
+
+.journal-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-hard);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+.journal-panel__titles {
+  min-width: 0;
+}
+
+.journal-panel__title {
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.08;
+  color: transparent;
+  background: linear-gradient(180deg, #f8eed6 0%, #dcc28f 60%, #b3935c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.journal-panel__sub {
+  margin-top: 3px;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.journal-panel__well {
+  border-radius: var(--r-3);
+  border: 1px solid var(--line-soft);
+  background: var(--metal-well);
+  box-shadow: var(--depth-recessed);
+  padding: 10px 12px;
+  transition: border-color var(--t-micro) var(--ease-out);
+}
+
+.journal-panel__well:focus-within {
+  border-color: var(--gold-lo);
+}
+
+.journal-panel__well textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  max-height: 240px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.journal-panel__well textarea:focus {
+  outline: none;
+}
+
+.journal-panel__well textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.journal-panel__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.journal-panel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-tech);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.journal-panel__status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.journal-panel__status[data-state='saving'] {
+  color: var(--gold-hi);
+}
+
+.journal-panel__status[data-state='saving'] i {
+  background: var(--amber);
+}
+
+.journal-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.journal-panel__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--amber);
+}
+
+@keyframes journal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@media (max-width: 720px) {
+  .journal-root {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .journal-panel {
+    width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height: min(65dvh, 420px);
+    padding: 14px;
+  }
+
+  .journal-panel__well textarea {
+    min-height: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journal-panel {
+    animation: none;
+  }
+}

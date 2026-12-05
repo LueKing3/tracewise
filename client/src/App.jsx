@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import CompletionPanel from './components/CompletionPanel.jsx';
 import ErrorBanner from './components/ErrorBanner.jsx';
 import LearningHistoryPanel from './components/LearningHistoryPanel.jsx';
+import LearningJournal from './components/LearningJournal.jsx';
 import ProblemWorkspace from './components/ProblemWorkspace.jsx';
 import ProviderBanner from './components/ProviderBanner.jsx';
 import TopNav from './components/TopNav.jsx';
@@ -112,6 +113,7 @@ export default function App() {
           </>
         )}
       </div>
+      <LearningJournal />
     </div>
   );
 }
