@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { deriveSessionOutcomeLabel } from '../lib/learningHistory.js';
+import AchievementSection from './AchievementSection.jsx';
 import InstrumentMark from './InstrumentMark.jsx';
 
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
@@ -179,6 +180,8 @@ export default function LearningHistoryPanel({ sessions, summary, onResetHistory
           ))}
         </ol>
       )}
+
+      <AchievementSection summary={summary} />
     </section>
   );
 }

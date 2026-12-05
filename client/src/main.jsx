@@ -9,6 +9,7 @@ import './styles/workspace.css';
 import './styles/guide.css';
 import './styles/tutor.css';
 import './styles/history.css';
+import './styles/achievements.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
