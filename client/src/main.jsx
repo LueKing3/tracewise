@@ -12,6 +12,7 @@ import './styles/history.css';
 import './styles/achievements.css';
 import './styles/journal.css';
 import './styles/historyModal.css';
+import './styles/resources.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
