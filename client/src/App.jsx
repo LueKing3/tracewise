@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import BinarySearchHistoryModal from './components/BinarySearchHistoryModal.jsx';
 import CompletionPanel from './components/CompletionPanel.jsx';
 import ErrorBanner from './components/ErrorBanner.jsx';
 import LearningHistoryPanel from './components/LearningHistoryPanel.jsx';
@@ -56,6 +57,7 @@ export default function App() {
       />
 
       <div className="app__body">
+        <BinarySearchHistoryModal />
         <ProviderBanner run={run} />
         <ErrorBanner
           error={error}
