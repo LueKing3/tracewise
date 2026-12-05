@@ -42,10 +42,10 @@ function toErrorState(error) {
 
 const isSessionGone = (error) => error instanceof ApiError && SESSION_GONE.has(error.code);
 
-export function useTutorRun() {
+export function useTutorRun({ onTurn, onRunReady, onNewRun } = {}) {
   const [run, setRun] = useState(null);
   const [phase, setPhase] = useState('loading'); // loading | ready | failed
-  const [busy, setBusy] = useState(null); // null | 'submitting' | 'resetting'
+  const [busy, setBusy] = useState(null); // null | 'submitting' | 'revealing' | 'resetting'
   const [error, setError] = useState(null);
   const started = useRef(false);
 
@@ -58,6 +58,7 @@ export function useTutorRun() {
         try {
           const { run: restored } = await api.getRun(saved);
           setRun(restored);
+          onRunReady?.(restored);
           setPhase('ready');
           return;
         } catch (restoreError) {
@@ -68,12 +69,13 @@ export function useTutorRun() {
       const { run: created } = await api.createRun();
       savedRunId.set(created.runId);
       setRun(created);
+      onRunReady?.(created);
       setPhase('ready');
     } catch (startError) {
       setError(toErrorState(startError));
       setPhase('failed');
     }
-  }, []);
+  }, [onRunReady]);
 
   useEffect(() => {
     if (started.current) return; // React StrictMode runs effects twice in development
@@ -88,8 +90,9 @@ export function useTutorRun() {
       setBusy(busyState);
       setError(null);
       try {
-        const { run: next } = await action(run.runId);
+        const { run: next, turn } = await action(run.runId);
         setRun(next);
+        onTurn?.(next, turn);
         return true;
       } catch (actionError) {
         setError(toErrorState(actionError));
@@ -98,7 +101,7 @@ export function useTutorRun() {
         setBusy(null);
       }
     },
-    [run, busy],
+    [run, busy, onTurn],
   );
 
   const submit = useCallback((message) => perform((runId) => api.submitTurn(runId, message), 'submitting'), [perform]);
@@ -113,6 +116,7 @@ export function useTutorRun() {
         try {
           const { run: fresh } = await api.resetRun(run.runId);
           setRun(fresh);
+          onNewRun?.(fresh);
           return;
         } catch (resetError) {
           if (!isSessionGone(resetError)) throw resetError;
@@ -122,13 +126,14 @@ export function useTutorRun() {
       const { run: created } = await api.createRun();
       savedRunId.set(created.runId);
       setRun(created);
+      onNewRun?.(created);
       setPhase('ready');
     } catch (resetError) {
       setError(toErrorState(resetError));
     } finally {
       setBusy(null);
     }
-  }, [run, busy]);
+  }, [run, busy, onNewRun]);
 
   const dismissError = useCallback(() => setError(null), []);
 

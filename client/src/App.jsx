@@ -1,15 +1,22 @@
 import { useCallback, useState } from 'react';
 import CompletionPanel from './components/CompletionPanel.jsx';
 import ErrorBanner from './components/ErrorBanner.jsx';
+import LearningHistoryPanel from './components/LearningHistoryPanel.jsx';
 import ProblemWorkspace from './components/ProblemWorkspace.jsx';
 import ProviderBanner from './components/ProviderBanner.jsx';
 import TopNav from './components/TopNav.jsx';
 import TutorGuide from './components/TutorGuide.jsx';
 import TutorPanel from './components/TutorPanel.jsx';
+import { useLearningHistory } from './hooks/useLearningHistory.js';
 import { useTutorRun } from './hooks/useTutorRun.js';
 
 export default function App() {
-  const { run, phase, busy, error, submit, showSolution, startNewRun, retry, dismissError } = useTutorRun();
+  const { sessions, summary, recordTurn, syncRun, markNewSession, resetHistory } = useLearningHistory();
+  const { run, phase, busy, error, submit, showSolution, startNewRun, retry, dismissError } = useTutorRun({
+    onTurn: recordTurn,
+    onRunReady: syncRun,
+    onNewRun: markNewSession,
+  });
   const [draft, setDraft] = useState('');
   const [focus, setFocus] = useState(null); // null | 'problem' | 'tutor'
 
@@ -74,28 +81,35 @@ export default function App() {
         )}
 
         {phase === 'ready' && run && (
-          <main className="layout" data-focus={focus ?? undefined}>
-            <div className="layout__workspace">
-              <ProblemWorkspace
-                run={run}
-                expanded={focus === 'problem'}
-                onToggleExpand={() => toggleFocus('problem')}
-              />
-              {run.completion && <CompletionPanel run={run} busy={busy} onStartNewRun={handleNewRun} />}
-            </div>
-            <div className="layout__tutor">
-              <TutorPanel
-                run={run}
-                busy={busy}
-                error={error}
-                draft={draft}
-                onDraftChange={setDraft}
-                onSubmit={handleSubmit}
-                expanded={focus === 'tutor'}
-                onToggleExpand={() => toggleFocus('tutor')}
-              />
-            </div>
-          </main>
+          <>
+            <main className="layout" data-focus={focus ?? undefined}>
+              <div className="layout__workspace">
+                <ProblemWorkspace
+                  run={run}
+                  expanded={focus === 'problem'}
+                  onToggleExpand={() => toggleFocus('problem')}
+                />
+                {run.completion && <CompletionPanel run={run} busy={busy} onStartNewRun={handleNewRun} />}
+              </div>
+              <div className="layout__tutor">
+                <TutorPanel
+                  run={run}
+                  busy={busy}
+                  error={error}
+                  draft={draft}
+                  onDraftChange={setDraft}
+                  onSubmit={handleSubmit}
+                  expanded={focus === 'tutor'}
+                  onToggleExpand={() => toggleFocus('tutor')}
+                />
+              </div>
+            </main>
+            <LearningHistoryPanel
+              sessions={sessions}
+              summary={summary}
+              onResetHistory={resetHistory}
+            />
+          </>
         )}
       </div>
     </div>

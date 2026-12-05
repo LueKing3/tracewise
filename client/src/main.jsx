@@ -8,6 +8,7 @@ import './styles/board.css';
 import './styles/workspace.css';
 import './styles/guide.css';
 import './styles/tutor.css';
+import './styles/history.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
