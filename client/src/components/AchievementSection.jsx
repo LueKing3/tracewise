@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { evaluateAchievements, loadDisplayName, saveDisplayName } from '../lib/achievements.js';
 import { renderAchievementCardBlob, triggerPngDownload } from '../lib/achievementCard.js';
+import AchievementBadgeEmblem from './AchievementBadgeEmblem.jsx';
 import InstrumentMark from './InstrumentMark.jsx';
 
 export default function AchievementSection({ summary }) {
@@ -178,9 +179,7 @@ export default function AchievementSection({ summary }) {
             data-unlocked={tier.unlocked}
           >
             <div className="badge-card__top">
-              <span className="badge-card__seal" aria-hidden="true">
-                {tier.tierLabel.slice(0, 1)}
-              </span>
+              <AchievementBadgeEmblem tier={tier.id} unlocked={tier.unlocked} />
               <div>
                 <span className="badge-card__tier">{tier.tierLabel}</span>
                 <h4 className="badge-card__name">{tier.title}</h4>

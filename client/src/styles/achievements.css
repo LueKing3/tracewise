@@ -178,40 +178,39 @@
 .badge-card__top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.badge-card__seal {
-  display: grid;
+.emblem {
+  position: relative;
+  display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-family: var(--font-tech);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--metal-key);
-  border: 1px solid var(--line);
+  width: 62px;
+  height: 62px;
 }
 
-.badge-card[data-unlocked='true'].badge-card--bronze .badge-card__seal {
-  background: linear-gradient(180deg, #f3d2b3, #b87b4b);
-  border-color: #efc39b;
-  color: #1c1208;
+.emblem__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
 }
 
-.badge-card[data-unlocked='true'].badge-card--silver .badge-card__seal {
-  background: linear-gradient(180deg, #f5f6f7, #9da2a6);
-  border-color: #ffffff;
-  color: #14171a;
+.emblem[data-unlocked='false'] .emblem__svg {
+  filter: grayscale(0.65) brightness(0.65) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
 }
 
-.badge-card[data-unlocked='true'].badge-card--gold .badge-card__seal {
-  background: var(--metal-plate);
-  border-color: var(--gold-pale);
-  color: var(--ink);
+.emblem--gold[data-unlocked='true'] .emblem__svg {
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 14px rgba(228, 203, 154, 0.24));
+}
+
+.emblem--silver[data-unlocked='true'] .emblem__svg {
+  filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.74)) drop-shadow(0 0 10px rgba(217, 219, 220, 0.16));
+}
+
+.emblem--bronze[data-unlocked='true'] .emblem__svg {
+  filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.74)) drop-shadow(0 0 10px rgba(196, 135, 86, 0.18));
 }
 
 .badge-card__tier {

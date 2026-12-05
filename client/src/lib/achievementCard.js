@@ -109,66 +109,160 @@ function drawCircuitBackdrop(ctx, w, h, accent) {
   ctx.restore();
 }
 
+function drawRegularPolygon(ctx, cx, cy, r, sides, rotationDeg = -90) {
+  ctx.beginPath();
+  for (let i = 0; i < sides; i += 1) {
+    const rad = ((rotationDeg + (i * 360) / sides) * Math.PI) / 180;
+    const x = cx + r * Math.cos(rad);
+    const y = cy + r * Math.sin(rad);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
 function drawMedallion(ctx, cx, cy, palette, tier) {
   ctx.save();
+  const isGold = tier.id === 'gold';
+  const isSilver = tier.id === 'silver';
+  const scale = 2.4;
 
-  // Radial aura
-  const aura = ctx.createRadialGradient(cx, cy, 24, cx, cy, 185);
+  // Radial ambient aura
+  const aura = ctx.createRadialGradient(cx, cy, 24, cx, cy, 195);
   aura.addColorStop(0, palette.glow);
   aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.arc(cx, cy, 185, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 195, 0, Math.PI * 2);
   ctx.fill();
 
   // Orbital ring
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(-0.24);
+  ctx.rotate(-0.36);
   ctx.scale(1, 0.34);
   ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = 0.45;
-  ctx.lineWidth = 2;
+  ctx.globalAlpha = isGold ? 0.52 : 0.32;
+  ctx.lineWidth = isGold ? 2.4 : 1.6;
   ctx.beginPath();
-  ctx.arc(0, 0, 154, 0, Math.PI * 2);
+  ctx.arc(0, 0, 146, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
 
   // Outer recessed socket
-  ctx.fillStyle = '#08090b';
+  ctx.fillStyle = '#07080a';
   ctx.beginPath();
-  ctx.arc(cx, cy, 114, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 46 * scale, 0, Math.PI * 2);
   ctx.fill();
 
-  // Metallic bevel ring
   const ringGrad = ctx.createLinearGradient(cx - 108, cy - 108, cx + 108, cy + 108);
   ringGrad.addColorStop(0, palette.rimLight);
   ringGrad.addColorStop(0.45, palette.rimMid);
   ringGrad.addColorStop(1, palette.rimDark);
-  ctx.strokeStyle = ringGrad;
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 102, 0, Math.PI * 2);
-  ctx.stroke();
 
-  // Brushed inner face
-  const faceGrad = ctx.createLinearGradient(cx, cy - 94, cx, cy + 94);
+  const crestGrad = ctx.createLinearGradient(cx - 56, cy - 56, cx + 56, cy + 56);
+  crestGrad.addColorStop(0, palette.plateHi);
+  crestGrad.addColorStop(0.5, palette.plateMid);
+  crestGrad.addColorStop(1, palette.plateLo);
+
+  // Distinct outer bezel per tier
+  if (isGold) {
+    ctx.fillStyle = ringGrad;
+    drawRegularPolygon(ctx, cx, cy, 44.5 * scale, 8, -67.5);
+    ctx.fill();
+
+    ctx.fillStyle = '#0c0e11';
+    drawRegularPolygon(ctx, cx, cy, 41.2 * scale, 8, -67.5);
+    ctx.fill();
+
+    ctx.fillStyle = ringGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 38.5 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cardinal gold lugs
+    for (const deg of [0, 90, 180, 270]) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.fillStyle = crestGrad;
+      roundRect(ctx, -3 * scale, -48 * scale, 6 * scale, 6.5 * scale, 3);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (isSilver) {
+    ctx.fillStyle = ringGrad;
+    drawRegularPolygon(ctx, cx, cy, 44 * scale, 12, -90);
+    ctx.fill();
+
+    ctx.fillStyle = '#0d0f12';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 40 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 2.4 * scale;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 38.2 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = ringGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 43.5 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#0c0d0f';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 39.5 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 1.8 * scale;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 38 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Dark brushed dial face
+  const faceGrad = ctx.createLinearGradient(cx, cy - 86, cx, cy + 86);
   faceGrad.addColorStop(0, '#2a2f34');
   faceGrad.addColorStop(0.55, '#191c20');
   faceGrad.addColorStop(1, '#101214');
   ctx.fillStyle = faceGrad;
   ctx.beginPath();
-  ctx.arc(cx, cy, 96, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 35.5 * scale, 0, Math.PI * 2);
   ctx.fill();
 
-  // Inner calibrated tick marks
-  ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = 0.4;
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < 24; i += 1) {
-    const angle = (i * Math.PI) / 12;
-    const r1 = i % 6 === 0 ? 78 : 83;
-    const r2 = 88;
+  // Diagonal metallic glass sheen
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 35.5 * scale, 0, Math.PI * 2);
+  ctx.clip();
+  const sheenGrad = ctx.createLinearGradient(cx - 80, cy - 80, cx + 40, cy + 40);
+  sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+  sheenGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.02)');
+  sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = sheenGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - 85, cy - 85);
+  ctx.lineTo(cx + 55, cy - 85);
+  ctx.lineTo(cx - 45, cy + 70);
+  ctx.lineTo(cx - 95, cy + 70);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Calibrated dial ticks
+  const tickCount = isGold ? 36 : isSilver ? 24 : 16;
+  const majorEvery = isGold ? 3 : isSilver ? 2 : 4;
+  for (let i = 0; i < tickCount; i += 1) {
+    const angle = (i * Math.PI * 2) / tickCount - Math.PI / 2;
+    const isMajor = i % majorEvery === 0;
+    const r1 = (isMajor ? 29 : 31.2) * scale;
+    const r2 = 34.5 * scale;
+    ctx.strokeStyle = palette.accent;
+    ctx.globalAlpha = isMajor ? 0.8 : 0.36;
+    ctx.lineWidth = isMajor ? 2.6 : 1.5;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
     ctx.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
@@ -176,24 +270,184 @@ function drawMedallion(ctx, cx, cy, palette, tier) {
   }
   ctx.globalAlpha = 1;
 
-  // Center metallic plate bar + rank mark
-  const plateGrad = ctx.createLinearGradient(cx - 56, cy - 34, cx + 56, cy + 34);
-  plateGrad.addColorStop(0, palette.plateHi);
-  plateGrad.addColorStop(0.5, palette.plateMid);
-  plateGrad.addColorStop(1, palette.plateLo);
+  // Inner hairline ring
+  ctx.strokeStyle = palette.accent;
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 25.5 * scale, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = plateGrad;
-  roundRect(ctx, cx - 54, cy - 26, 108, 52, 8);
+  // Center binary-search emblem crest
+  const p = (dx, dy) => [cx + dx * scale, cy + dy * scale];
+  if (tier.id === 'bronze') {
+    ctx.strokeStyle = crestGrad;
+    ctx.lineWidth = 2.2 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...p(-19, -9));
+    ctx.lineTo(...p(-23, -9));
+    ctx.lineTo(...p(-23, 9));
+    ctx.lineTo(...p(-19, 9));
+    ctx.moveTo(...p(19, -9));
+    ctx.lineTo(...p(23, -9));
+    ctx.lineTo(...p(23, 9));
+    ctx.lineTo(...p(19, 9));
+    ctx.stroke();
+
+    ctx.fillStyle = crestGrad;
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -12));
+    ctx.lineTo(...p(10, 0));
+    ctx.lineTo(...p(0, 12));
+    ctx.lineTo(...p(-10, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(26, 17, 9, 0.52)';
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -6));
+    ctx.lineTo(...p(5, 0));
+    ctx.lineTo(...p(0, 6));
+    ctx.lineTo(...p(-5, 0));
+    ctx.closePath();
+    ctx.fill();
+  } else if (isSilver) {
+    ctx.strokeStyle = crestGrad;
+    ctx.lineWidth = 2.3 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...p(-24, -8));
+    ctx.lineTo(...p(-17, 0));
+    ctx.lineTo(...p(-24, 8));
+    ctx.moveTo(...p(24, -8));
+    ctx.lineTo(...p(17, 0));
+    ctx.lineTo(...p(24, 8));
+    ctx.stroke();
+
+    ctx.fillStyle = crestGrad;
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -15.5));
+    ctx.lineTo(...p(12.5, 0));
+    ctx.lineTo(...p(0, 15.5));
+    ctx.lineTo(...p(-12.5, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -15.5));
+    ctx.lineTo(...p(12.5, 0));
+    ctx.lineTo(...p(0, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#171a1d';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Gold winged brackets + crown triad + faceted star-diamond
+    ctx.strokeStyle = crestGrad;
+    ctx.lineWidth = 2.2 * scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...p(-26, -10));
+    ctx.lineTo(...p(-21, -6));
+    ctx.lineTo(...p(-24, 0));
+    ctx.lineTo(...p(-21, 6));
+    ctx.lineTo(...p(-26, 10));
+    ctx.moveTo(...p(26, -10));
+    ctx.lineTo(...p(21, -6));
+    ctx.lineTo(...p(24, 0));
+    ctx.lineTo(...p(21, 6));
+    ctx.lineTo(...p(26, 10));
+    ctx.stroke();
+
+    // Crown triad
+    ctx.fillStyle = crestGrad;
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -24));
+    ctx.lineTo(...p(3.5, -17.5));
+    ctx.lineTo(...p(-3.5, -17.5));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = palette.accent;
+    ctx.beginPath();
+    ctx.moveTo(...p(-10, -20.5));
+    ctx.lineTo(...p(-6, -16));
+    ctx.lineTo(...p(-11, -15));
+    ctx.closePath();
+    ctx.moveTo(...p(10, -20.5));
+    ctx.lineTo(...p(11, -15));
+    ctx.lineTo(...p(6, -16));
+    ctx.closePath();
+    ctx.fill();
+
+    // Central faceted diamond
+    ctx.fillStyle = crestGrad;
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -15));
+    ctx.lineTo(...p(14, 0));
+    ctx.lineTo(...p(0, 15));
+    ctx.lineTo(...p(-14, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -15));
+    ctx.lineTo(...p(14, 0));
+    ctx.lineTo(...p(0, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#1a1409';
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -7));
+    ctx.lineTo(...p(6, 0));
+    ctx.lineTo(...p(0, 7));
+    ctx.lineTo(...p(-6, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = palette.plateHi;
+    ctx.beginPath();
+    ctx.moveTo(...p(0, -4.5));
+    ctx.lineTo(...p(3.5, 0));
+    ctx.lineTo(...p(0, 4.5));
+    ctx.lineTo(...p(-3.5, 0));
+    ctx.closePath();
+    ctx.fill();
+
+    // Satellite pip on gold orbital ring
+    ctx.fillStyle = palette.plateHi;
+    ctx.beginPath();
+    ctx.arc(cx + 104, cy - 42, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Engraved tier nameplate beneath medallion
+  ctx.fillStyle = '#0a0c0d';
+  roundRect(ctx, cx - 72, cy + 122, 144, 30, 6);
   ctx.fill();
+  ctx.strokeStyle = palette.accent;
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 1;
+  roundRect(ctx, cx - 72, cy + 122, 144, 30, 6);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = '#17130b';
+  ctx.fillStyle = palette.accent;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 18px "IBM Plex Mono", monospace';
-  ctx.fillText(tier.tierLabel.toUpperCase(), cx, cy - 5);
-
-  ctx.font = '600 11px "IBM Plex Mono", monospace';
-  ctx.fillText(`TIER 0${tier.rank}`, cx, cy + 14);
+  ctx.font = '600 12px "IBM Plex Mono", monospace';
+  ctx.fillText(`${tier.tierLabel.toUpperCase()} · TIER 0${tier.rank}`, cx, cy + 137);
 
   ctx.restore();
 }
