@@ -1,0 +1,557 @@
+/* Base layer: reset, foundation, shared surfaces, controls, banners, page layout. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+button,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(194, 161, 107, 0.35);
+  color: #fff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mark {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Level 1: foundation ---------- */
+
+.app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Room light from above, a faint warm spill from the lower left, a vignette. */
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    var(--grain) 0 0 / 200px 200px,
+    radial-gradient(120% 70% at 50% -12%, rgba(255, 255, 255, 0.055), transparent 62%),
+    radial-gradient(55% 45% at 0% 100%, rgba(194, 161, 107, 0.05), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, rgba(0, 0, 0, 0.45), transparent 72%),
+    linear-gradient(180deg, #131517 0%, #0d0f11 100%);
+}
+
+/* Low-contrast circuit traces, fading out towards the edges. */
+.app::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('../assets/circuit-board.svg') center top / 840px 540px;
+  opacity: 0.07;
+  -webkit-mask-image: radial-gradient(90% 80% at 50% 40%, #000 10%, transparent 88%);
+  mask-image: radial-gradient(90% 80% at 50% 40%, #000 10%, transparent 88%);
+}
+
+.app__body {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--gutter) 24px 36px;
+}
+
+/* ---------- Shared type details ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.eyebrow i {
+  width: 14px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.7;
+}
+
+/* ---------- Level 3: raised panel ---------- */
+
+.panel {
+  position: relative;
+  border-radius: var(--r-4);
+  background:
+    var(--brushed) 0 0 / 480px 160px,
+    var(--metal-panel);
+  background-blend-mode: soft-light, normal;
+  box-shadow: var(--depth-raised);
+}
+
+/* A bevel that catches the light on the top-left edge and falls dark opposite. */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.05) 22%,
+    rgba(0, 0, 0, 0.35) 58%,
+    rgba(194, 161, 107, 0.28) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* ---------- Controls ---------- */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 38px;
+  padding: 0 0.95rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-2);
+  background:
+    var(--metal-key) padding-box,
+    var(--rim-steel) border-box;
+  box-shadow: var(--depth-float);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--t-micro) var(--ease-out),
+    box-shadow var(--t-micro) var(--ease-out),
+    filter var(--t-micro) var(--ease-out),
+    color var(--t-micro) var(--ease-out),
+    opacity var(--t-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--depth-float-hi);
+    filter: brightness(1.08);
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+  filter: brightness(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Primary: a brushed champagne plate. */
+.btn--primary {
+  height: 42px;
+  padding: 0 1.25rem;
+  background:
+    var(--brushed) 0 0 / 360px 120px padding-box,
+    var(--metal-plate) padding-box,
+    linear-gradient(180deg, #f6ecd2, #6f5730) border-box;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 0 rgba(79, 61, 32, 0.35),
+    0 1px 0 rgba(0, 0, 0, 0.7),
+    0 12px 20px -12px rgba(0, 0, 0, 0.9);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -2px 0 rgba(79, 61, 32, 0.35),
+      0 2px 0 rgba(0, 0, 0, 0.6),
+      0 18px 26px -14px rgba(0, 0, 0, 0.95);
+  }
+}
+
+.btn--primary:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 5px rgba(79, 61, 32, 0.6),
+    0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Secondary: a dark key with a gold edge. */
+.btn--key {
+  background:
+    var(--metal-key) padding-box,
+    var(--rim-gold-soft) border-box;
+  color: var(--gold-hi);
+}
+
+/* Tertiary: sits flat on its surface. */
+.btn--quiet {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: var(--line-soft);
+  box-shadow: none;
+  color: var(--text-soft);
+}
+
+@media (hover: hover) {
+  .btn--quiet:hover:not(:disabled) {
+    border-color: var(--line);
+    box-shadow: none;
+    color: var(--text);
+  }
+}
+
+.btn--small {
+  height: 30px;
+  padding: 0 0.7rem;
+  font-size: 0.78rem;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-2);
+  background:
+    var(--metal-key) padding-box,
+    var(--rim-steel) border-box;
+  box-shadow: var(--depth-float);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    transform var(--t-micro) var(--ease-out),
+    color var(--t-micro) var(--ease-out),
+    box-shadow var(--t-micro) var(--ease-out);
+}
+
+.icon-btn[aria-pressed='true'] {
+  color: var(--gold-hi);
+  background:
+    linear-gradient(180deg, #17191c, #1f2326) padding-box,
+    var(--rim-gold-soft) border-box;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+@media (hover: hover) {
+  .icon-btn:hover {
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+.icon-btn .mark {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* ---------- Banners ---------- */
+
+.banner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: var(--gutter);
+  padding: 0.75rem 1rem 0.75rem 1.15rem;
+  border-radius: var(--r-3);
+  background: var(--metal-panel);
+  box-shadow: var(--depth-raised);
+  overflow: hidden;
+  animation: rise-in var(--t-panel) var(--ease-out) backwards;
+}
+
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--gold);
+}
+
+.banner__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.banner strong {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-hi);
+}
+
+.banner__body span,
+.banner > span {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.banner > strong {
+  flex: 0 0 auto;
+}
+
+.banner > span {
+  flex: 1 1 18rem;
+}
+
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.banner--error {
+  background:
+    linear-gradient(90deg, var(--alert-soft), transparent 60%),
+    var(--metal-panel);
+}
+
+.banner--error::before {
+  background: var(--alert);
+}
+
+.banner--error strong {
+  color: var(--alert);
+}
+
+.banner--mock,
+.banner--fallback {
+  background:
+    linear-gradient(90deg, var(--amber-soft), transparent 60%),
+    var(--metal-panel);
+}
+
+.banner--mock::before,
+.banner--fallback::before {
+  background: var(--amber);
+}
+
+.banner--mock strong,
+.banner--fallback strong {
+  color: var(--amber);
+}
+
+/* ---------- Start-up and failure screens ---------- */
+
+.boot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 12vh auto 0;
+  max-width: 26rem;
+  text-align: center;
+  animation: rise-in var(--t-enter) var(--ease-out) backwards;
+}
+
+.boot__text {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+}
+
+/* ---------- Page layout ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1.62fr 1fr;
+  gap: var(--gutter);
+  align-items: start;
+  transition: grid-template-columns var(--t-enter) var(--ease-inout);
+}
+
+.layout[data-focus='problem'] {
+  grid-template-columns: 2.5fr 1fr;
+}
+
+.layout[data-focus='tutor'] {
+  grid-template-columns: 1fr 1.3fr;
+}
+
+.layout__workspace,
+.layout__tutor {
+  min-width: 0;
+}
+
+.layout__workspace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  animation: rise-in var(--t-enter) var(--ease-out) backwards;
+}
+
+.layout__tutor {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--gutter));
+  height: calc(100vh - var(--nav-h) - var(--gutter) * 2);
+  height: calc(100dvh - var(--nav-h) - var(--gutter) * 2);
+  min-height: 520px;
+  animation: rise-in var(--t-enter) var(--ease-out) 90ms backwards;
+}
+
+/* ---------- Shared motion ---------- */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Responsive: page ---------- */
+
+@media (max-width: 1100px) {
+  .layout,
+  .layout[data-focus] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout__tutor {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 12px;
+  }
+
+  .app__body {
+    padding: var(--gutter) 12px 28px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

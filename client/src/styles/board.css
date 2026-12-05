@@ -1,0 +1,595 @@
+/* The array board: a machined tray holding nine metal tiles, in real CSS 3D.
+
+   Geometry. The slab is tilted back with rotateX, so its far edge recedes. Each
+   tile is a block standing on the tray floor: a top face lifted along the slab's
+   normal with translateZ(--lift), a front face and two side faces folded down to
+   the floor. Elevation carries the meaning: tiles outside the search range
+   retract, the inspected middle rises, the found tile rises highest.
+
+   Nothing between .board__slab and the tile faces may use overflow, opacity,
+   filter or clip-path: any of those would flatten the 3D scene. Those effects
+   are therefore applied to leaf faces only. */
+
+.board {
+  container: board / inline-size;
+  margin-top: 22px;
+}
+
+.board__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 30px;
+}
+
+.board__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: fade-in var(--t-panel) var(--ease-out) backwards;
+}
+
+.stepper {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+}
+
+.stepper__pip {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--metal-well);
+  box-shadow: var(--depth-recessed);
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--t-micro) var(--ease-out),
+    background var(--t-micro) var(--ease-out),
+    box-shadow var(--t-panel) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .stepper__pip:hover {
+    color: var(--text);
+  }
+}
+
+.stepper__pip[aria-current='step'] {
+  background: var(--metal-plate);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 0 1px rgba(228, 203, 154, 0.45),
+    0 0 12px rgba(228, 203, 154, 0.3);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Stage and slab ---------- */
+
+.board__stage {
+  position: relative;
+  perspective: 1300px;
+  perspective-origin: 50% 20%;
+  padding: 4px 2cqw 30px;
+}
+
+/* The slab's shadow on the console beneath it. */
+.board__stage::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 4px;
+  z-index: -1;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  filter: blur(14px);
+}
+
+.board__slab {
+  --tilt: 25deg;
+  --gap: clamp(4px, 1.35cqw, 11px);
+  --face-h: clamp(38px, 8.4cqw, 64px);
+  --base: clamp(7px, 1.95cqw, 15px);
+  --slab-h: clamp(10px, 2.2cqw, 17px);
+
+  position: relative;
+  padding: clamp(7px, 1.5cqw, 12px) clamp(8px, 1.9cqw, 15px) clamp(9px, 1.9cqw, 15px);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background:
+    var(--brushed) 0 0 / 480px 160px padding-box,
+    linear-gradient(180deg, #2e3337 0%, #22262a 38%, #191c1f 100%) padding-box,
+    var(--rim-gold) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  transform-style: preserve-3d;
+  transform-origin: 50% 55%;
+  transform: rotateX(calc(var(--tilt) + var(--tilt-x, 0deg))) rotateY(var(--tilt-y, 0deg));
+  transition: transform 260ms var(--ease-out);
+}
+
+/* The slab's thickness: its front edge, folded down from the bottom rim. */
+.board__front {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: calc(100% + 1px);
+  height: var(--slab-h);
+  border-radius: 0 0 3px 3px;
+  background:
+    var(--brushed) 0 0 / 480px 160px,
+    linear-gradient(180deg, #1d2023 0%, #0b0c0e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(233, 211, 163, 0.65),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+/* Markings engraved into the frame. */
+.board__plate {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 2px clamp(6px, 1.3cqw, 10px);
+  font-family: var(--font-tech);
+  font-size: clamp(0.5rem, 1.45cqw, 0.64rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.36);
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* The recess the tiles stand in. The first inset band is its far wall. */
+.board__well {
+  position: relative;
+  padding: calc(var(--gap) + 4px) var(--gap) var(--gap);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #050606 0%, #0d0f10 100%);
+  box-shadow:
+    inset 0 4px 0 #020303,
+    inset 0 14px 14px -8px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+  transform-style: preserve-3d;
+}
+
+/* ---------- Tiles ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--gap);
+  list-style: none;
+  transform-style: preserve-3d;
+}
+
+.tile {
+  --lift: var(--base);
+  position: relative;
+  min-width: 0;
+  transform-style: preserve-3d;
+}
+
+/* The socket each tile is seated in. */
+.tile::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -2px;
+  height: calc(var(--face-h) + 4px);
+  border-radius: 5px;
+  background: #030404;
+  box-shadow:
+    inset 0 1px 3px #000,
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Cast on the tray floor, towards the viewer; it softens as the tile rises. */
+.tile__shadow {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: var(--face-h);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.8);
+  filter: blur(calc(2px + var(--lift) * 0.28));
+  transform: translateZ(1px) translateY(calc(var(--lift) * 0.6));
+  transition:
+    transform var(--t-panel) var(--ease-lift),
+    filter var(--t-panel) var(--ease-lift);
+  pointer-events: none;
+}
+
+.tile__block {
+  position: relative;
+  display: block;
+  height: var(--face-h);
+  transform-style: preserve-3d;
+  transform: translateZ(var(--lift));
+  transition: transform var(--t-panel) var(--ease-lift);
+  animation: tile-seat 520ms var(--ease-out) calc(var(--i) * 45ms + 140ms) backwards;
+}
+
+.tile__top,
+.tile__front,
+.tile__side {
+  animation: fade-in 420ms var(--ease-out) calc(var(--i) * 45ms + 140ms) backwards;
+}
+
+/* Top face: dark brushed metal inside a gold chamfer that catches the light. */
+.tile__top {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background:
+    var(--brushed) calc(var(--i) * -53px) calc(var(--i) * -19px) / 360px 120px padding-box,
+    radial-gradient(130% 100% at 18% 0%, rgba(255, 255, 255, 0.11), transparent 58%) padding-box,
+    linear-gradient(168deg, #32373b 0%, #212529 48%, #16191c 100%) padding-box,
+    var(--rim-gold) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    filter var(--t-panel) var(--ease-out),
+    box-shadow var(--t-panel) var(--ease-out);
+}
+
+/* The polished gold plate that fades in on the found tile. */
+.tile__top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    var(--brushed) 0 0 / 360px 120px,
+    var(--metal-plate);
+  opacity: 0;
+  transition: opacity var(--t-enter) var(--ease-out);
+}
+
+/* One controlled light sweep as the board appears. */
+.tile__top::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  z-index: 2;
+  width: 46%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.17), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: sheen 900ms var(--ease-out) calc(var(--i) * 45ms + 640ms) 1 both;
+}
+
+.tile__value {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-tech);
+  font-size: clamp(0.9rem, 3.1cqw, 1.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: transparent;
+  background: linear-gradient(180deg, #f7ecd3 0%, #dcc089 48%, #a98950 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.95));
+  transition: color var(--t-panel) var(--ease-out);
+}
+
+/* The order in which this middle element was inspected. */
+.tile__order {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 6px rgba(228, 203, 154, 0.5);
+  color: var(--ink);
+  font-family: var(--font-tech);
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1;
+  animation: fade-in var(--t-panel) var(--ease-out) backwards;
+}
+
+.tile__front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: var(--lift);
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #24282c 0%, #0b0c0e 100%);
+  box-shadow: inset 0 1px 0 rgba(233, 211, 163, 0.5);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  transition: height var(--t-panel) var(--ease-lift);
+}
+
+.tile__side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--lift);
+  transition: width var(--t-panel) var(--ease-lift);
+}
+
+.tile__side--l {
+  left: 0;
+  background: linear-gradient(90deg, #1c1f22 0%, #0a0b0c 100%);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+
+.tile__side--r {
+  right: 0;
+  background: linear-gradient(270deg, #1c1f22 0%, #0a0b0c 100%);
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+}
+
+/* Index, engraved on the tray floor in front of its tile. */
+.tile__index {
+  display: block;
+  margin-top: clamp(5px, 1.1cqw, 8px);
+  text-align: center;
+  font-family: var(--font-tech);
+  font-size: clamp(0.6rem, 1.75cqw, 0.78rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-faint);
+  text-shadow:
+    0 -1px 0 #000,
+    0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: color var(--t-panel) var(--ease-out);
+}
+
+/* ---------- Tile states ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .tile--idle:hover,
+  .tile--in:hover {
+    --lift: calc(var(--base) * 1.55);
+  }
+
+  .tile--idle:hover .tile__top,
+  .tile--in:hover .tile__top {
+    filter: brightness(1.14);
+  }
+
+  .tile--idle:hover .tile__index,
+  .tile--in:hover .tile__index {
+    color: var(--gold-hi);
+  }
+}
+
+/* Outside the search range: retracted into the tray and dimmed. */
+.tile--out {
+  --lift: 3px;
+}
+
+.tile--out .tile__top {
+  filter: brightness(0.48) saturate(0.35);
+}
+
+.tile--out .tile__index {
+  color: #3f4447;
+}
+
+.tile--in .tile__index {
+  color: var(--text-muted);
+}
+
+/* The middle element being inspected: raised, its rim lit. */
+.tile--probe {
+  --lift: calc(var(--base) * 1.9);
+}
+
+.tile--probe .tile__top {
+  filter: brightness(1.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px var(--gold-hi),
+    0 0 26px rgba(228, 203, 154, 0.38);
+}
+
+.tile--probe .tile__index,
+.tile--found .tile__index {
+  color: var(--gold-hi);
+}
+
+/* Found: the highest tile, turned to polished gold like the target plate. */
+.tile--found {
+  --lift: calc(var(--base) * 2.15);
+}
+
+.tile--found .tile__top {
+  box-shadow:
+    0 0 0 1px var(--gold-pale),
+    0 0 34px rgba(228, 203, 154, 0.5);
+}
+
+.tile--found .tile__top::before {
+  opacity: 1;
+}
+
+.tile--found .tile__top::after {
+  animation: sheen-found 1100ms var(--ease-out) 260ms 1 both;
+}
+
+.tile--found .tile__value {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--ink);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45));
+}
+
+.tile--found .tile__order {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--gold-pale);
+}
+
+.tile--found .tile__front {
+  background: linear-gradient(180deg, #a98a57 0%, #4f3d20 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Search range bracket ---------- */
+
+.rail {
+  --w: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  position: relative;
+  height: 22px;
+  margin-top: 5px;
+}
+
+.rail__range {
+  position: absolute;
+  top: 0;
+  left: calc(var(--low) * (var(--w) + var(--gap)));
+  width: calc((var(--high) - var(--low) + 1) * var(--w) + (var(--high) - var(--low)) * var(--gap));
+  height: 7px;
+  border: 1px solid var(--gold);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 3px 8px -3px rgba(228, 203, 154, 0.55);
+  transition:
+    left 520ms var(--ease-inout),
+    width 520ms var(--ease-inout);
+  animation: fade-in var(--t-panel) var(--ease-out) backwards;
+}
+
+.rail__range i {
+  position: absolute;
+  top: 10px;
+  font-family: var(--font-tech);
+  font-size: clamp(0.5rem, 1.5cqw, 0.62rem);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold);
+}
+
+.rail__range i:first-child {
+  left: 0;
+}
+
+.rail__range i:last-child {
+  right: 0;
+}
+
+.rail[data-single='true'] .rail__range i {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+/* ---------- Readout ---------- */
+
+.board__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: var(--r-2);
+  background: var(--metal-well);
+  box-shadow: var(--depth-recessed);
+  color: var(--text-soft);
+  font-family: var(--font-tech);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.board__readout b {
+  color: var(--gold-hi);
+  font-weight: 500;
+}
+
+.board__readout-dim {
+  color: var(--text-faint);
+}
+
+.board[data-live='true'] .board__readout-dim {
+  margin-left: auto;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes tile-seat {
+  from {
+    transform: translateZ(calc(var(--lift) + 30px));
+  }
+}
+
+@keyframes sheen {
+  to {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes sheen-found {
+  from {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+
+  to {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+/* ---------- Narrow boards: less tilt, same readability ---------- */
+
+@container board (max-width: 560px) {
+  .board__slab {
+    --tilt: 17deg;
+  }
+
+  .tile__order {
+    display: none;
+  }
+
+  .board__readout {
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile__top::after {
+    display: none;
+  }
+}

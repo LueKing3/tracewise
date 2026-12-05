@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="540" viewBox="0 0 840 540" fill="none">
+  <defs>
+    <g id="via"><circle r="3.4" fill="#141819" stroke="#969383"/><circle r="1.2" fill="#9a927a" stroke="none"/></g>
+    <g id="bus" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0h66l43 43h75l50 50v58l38 38h61M0 7h63l43 43h75l46 46v57l43 43h70M0 14h60l43 43h75l42 42v57l47 47h55M0 21h57l43 43h75l38 38v56l52 52h77M0 28h54l43 43h75l34 34v56l56 56h54M0 35h51l43 43h75l30 30v56l60 60h80"/>
+      <use href="#via" x="333" y="189"/><use href="#via" x="340" y="196"/><use href="#via" x="322" y="203"/><use href="#via" x="342" y="210"/><use href="#via" x="316" y="217"/><use href="#via" x="339" y="224"/>
+    </g>
+    <g id="die" stroke="#817e72">
+      <rect x="-20" y="-20" width="40" height="40" rx="3" fill="#242829"/>
+      <rect x="-16" y="-16" width="32" height="32" rx="2"/><circle cx="-11" cy="-11" r="1.5"/>
+      <path id="pins" d="M-15-21v-7m5 7v-7m5 7v-7m5 7v-7m5 7v-7m5 7v-7m5 7v-7"/>
+      <use href="#pins" transform="rotate(90)"/><use href="#pins" transform="rotate(180)"/><use href="#pins" transform="rotate(270)"/>
+    </g>
+  </defs>
+  <g stroke="#81837d" stroke-width="1.5">
+    <use href="#bus" transform="translate(-65 -26)"/><use href="#bus" transform="translate(255 -97) rotate(45)"/>
+    <use href="#bus" transform="translate(606 -28) rotate(90)"/><use href="#bus" transform="translate(885 30) scale(-1 1)"/>
+    <use href="#bus" transform="translate(844 360) rotate(180)"/><use href="#bus" transform="translate(490 530) rotate(-120)"/>
+    <use href="#bus" transform="translate(-43 441) rotate(-90)"/><use href="#bus" transform="translate(319 556) rotate(180)"/>
+  </g>
+  <g stroke="#9d9787" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M240-6v74l49 49v95l45 45h63M263-9v68l48 48v96l39 39h72M370-10v75l-25 25v69l51 51h92M385-10v82l-27 27v54l44 44h79M452-8v110l24 24h16M495-5v70l26 26v14"/>
+    <path d="M844 273h-65l-45 45h-53l-63 63v38M853 285h-66l-45 45h-51l-58 58v45M-5 376h70l69 69h72l29 29v70"/>
+    <use href="#via" x="397" y="257"/><use href="#via" x="422" y="242"/><use href="#via" x="488" y="210"/><use href="#via" x="481" y="197"/><use href="#via" x="492" y="126"/><use href="#via" x="521" y="105"/>
+  </g>
+  <g stroke="#939084" stroke-width="1">
+    <use href="#die" transform="translate(687 78) rotate(-45)"/><use href="#die" transform="translate(167 351)"/>
+    <path d="M604 531v-58l64-64h80l64-64h30M598 531v-60l67-67h81l64-64h33M592 531v-63l70-70h81l64-64h36M586 531v-66l73-73h81l64-64h39"/>
+    <path d="M22 170h43v33l18 18v75m-55-120h31v29l17 18v78M801 489h-78l-22 22h-53"/>
+    <use href="#via" x="83" y="296"/><use href="#via" x="76" y="301"/><use href="#via" x="648" y="511"/>
+  </g>
+</svg>

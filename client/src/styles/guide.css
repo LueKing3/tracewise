@@ -1,0 +1,406 @@
+/* The tutor guide. Every expression is selected by [data-state], which mirrors
+   real application state (see lib/guideState.js). Motion is slow and restrained;
+   it pauses when the guide is off-screen ([data-paused]). */
+
+.guide {
+  --s: 46px;
+  --orbit-t: 16s;
+  --aura: 0.3;
+  --lamp: var(--gold-lo);
+  --tilt: 72deg;
+
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--s);
+  height: var(--s);
+}
+
+.guide--lg {
+  --s: 136px;
+}
+
+/* Off-screen: every animation inside the guide stops. */
+.guide[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Light around and beneath ---------- */
+
+.guide__aura {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(214, 180, 122, 0.3), rgba(194, 161, 107, 0.08) 55%, transparent 72%);
+  opacity: var(--aura);
+  transition: opacity 500ms var(--ease-out);
+}
+
+.guide__ground {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -9%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+  animation: guide-ground 6.4s var(--ease-inout) infinite alternate;
+}
+
+.guide--sm .guide__ground {
+  display: none;
+}
+
+/* ---------- Body ---------- */
+
+.guide__rig {
+  position: absolute;
+  inset: 0;
+  animation: guide-float 6.4s var(--ease-inout) infinite alternate;
+}
+
+.guide__head {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 74%;
+  transition: transform 460ms var(--ease-out);
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+}
+
+.guide__lamp {
+  fill: var(--lamp);
+  transition: fill 300ms var(--ease-out);
+}
+
+.guide__eyes {
+  transition: transform 380ms var(--ease-out);
+  filter: drop-shadow(0 0 2.4px rgba(243, 231, 201, 0.6));
+}
+
+.guide__pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 220ms var(--ease-out);
+  animation: guide-blink 5.8s linear infinite;
+}
+
+.guide__arc {
+  fill: none;
+  stroke: #f3e7c9;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.guide__scan {
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  filter: drop-shadow(0 0 3px rgba(243, 231, 201, 0.75));
+}
+
+/* ---------- Orbit ---------- */
+
+/* Each half is clipped along the ring's long axis: the far half sits behind the
+   head, the near half in front of it. */
+.guide__orbit {
+  position: absolute;
+  inset: -13%;
+  transform: rotate(-15deg);
+  pointer-events: none;
+}
+
+.guide__orbit--back {
+  clip-path: inset(-10% -10% 50% -10%);
+}
+
+.guide__orbit--front {
+  clip-path: inset(50% -10% -10% -10%);
+}
+
+/* cos(72deg) = 0.309: the ring is a circle seen at the same tilt as the track. */
+.guide__ring {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34.55%;
+  height: 30.9%;
+  border: 1px solid rgba(214, 180, 122, 0.4);
+  border-radius: 50%;
+}
+
+.guide__orbit--back .guide__ring {
+  border-color: rgba(214, 180, 122, 0.22);
+}
+
+.guide__track {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(var(--tilt)) rotateZ(0deg);
+  transform-style: preserve-3d;
+  animation: guide-orbit var(--orbit-t) linear infinite;
+}
+
+/* The satellite turns back to face the viewer, so it stays round. */
+.guide__track i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--gold-pale);
+  box-shadow: 0 0 6px 1px rgba(228, 203, 154, 0.7);
+  transform: rotateZ(0deg) rotateX(calc(var(--tilt) * -1));
+  animation: guide-orbit-counter var(--orbit-t) linear infinite;
+}
+
+.guide--sm .guide__track i {
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  box-shadow: 0 0 4px rgba(228, 203, 154, 0.7);
+}
+
+/* ---------- States ---------- */
+
+/* Listening: leans in and looks down at what is being written. */
+.guide[data-state='listening'] {
+  --aura: 0.5;
+  --lamp: var(--gold);
+  --orbit-t: 24s;
+}
+
+.guide[data-state='listening'] .guide__eyes {
+  transform: translateY(2.2px);
+}
+
+.guide[data-state='listening'] .guide__head {
+  transform: rotate(-2.5deg) translateY(1.5%);
+}
+
+/* Thinking: only while a tutor request is in flight. */
+.guide[data-state='thinking'] {
+  --aura: 0.62;
+  --orbit-t: 2.6s;
+}
+
+.guide[data-state='thinking'] .guide__pupil {
+  opacity: 0;
+}
+
+.guide[data-state='thinking'] .guide__scan {
+  opacity: 1;
+  animation: guide-scan 1.15s var(--ease-inout) infinite alternate;
+}
+
+.guide[data-state='thinking'] .guide__lamp {
+  animation: guide-lamp 1.15s ease-in-out infinite alternate;
+}
+
+.guide[data-state='thinking'] .guide__aura {
+  animation: guide-aura 2.3s ease-in-out infinite alternate;
+}
+
+/* Hint: the lamp comes on and the guide looks up to it. */
+.guide[data-state='hint'] {
+  --aura: 0.5;
+  --lamp: var(--gold-pale);
+}
+
+.guide[data-state='hint'] .guide__eyes {
+  transform: translateY(-2.4px);
+}
+
+.guide[data-state='hint'] .guide__lamp {
+  filter: drop-shadow(0 0 4px rgba(243, 231, 201, 0.95));
+}
+
+/* Clarification: a tilted head and one narrowed indicator. */
+.guide[data-state='clarification'] {
+  --lamp: var(--gold);
+}
+
+.guide[data-state='clarification'] .guide__head {
+  transform: rotate(8deg);
+}
+
+.guide[data-state='clarification'] .guide__pupil--r {
+  animation: none;
+  transform: scaleY(0.56);
+}
+
+/* Redirect: looks across at the problem. */
+.guide[data-state='redirect'] .guide__eyes {
+  transform: translateX(-4.5px);
+}
+
+.guide[data-state='redirect'] .guide__head {
+  transform: rotate(-3deg);
+}
+
+/* Encouragement: the run ended with a correct trace. */
+.guide[data-state='encouragement'] {
+  --aura: 0.72;
+  --lamp: var(--gold-pale);
+  --orbit-t: 9s;
+}
+
+.guide[data-state='encouragement'] .guide__pupil {
+  opacity: 0;
+}
+
+.guide[data-state='encouragement'] .guide__arc {
+  opacity: 1;
+}
+
+.guide[data-state='encouragement'] .guide__head {
+  animation: guide-nod 900ms var(--ease-out) 2 backwards;
+}
+
+.guide[data-state='encouragement'] .guide__lamp {
+  filter: drop-shadow(0 0 4px rgba(243, 231, 201, 0.95));
+}
+
+/* Solution: steady light, looking across at the board where the trace plays. */
+.guide[data-state='solution'] {
+  --aura: 0.55;
+  --lamp: var(--gold-hi);
+  --orbit-t: 11s;
+}
+
+.guide[data-state='solution'] .guide__eyes {
+  transform: translateX(-4.5px);
+}
+
+/* Alert: the last request failed. */
+.guide[data-state='alert'] {
+  --aura: 0.12;
+  --lamp: var(--alert);
+  --orbit-t: 40s;
+}
+
+.guide[data-state='alert'] .guide__pupil {
+  animation: none;
+  transform: scaleY(0.36);
+}
+
+/* Explaining: for a moment after a tutor reply arrives. */
+.guide[data-speaking] {
+  --aura: 0.68;
+}
+
+.guide[data-speaking] .guide__pupil {
+  animation: guide-talk 400ms ease-in-out infinite alternate;
+}
+
+.guide[data-speaking] .guide__arc {
+  animation: guide-talk-arc 400ms ease-in-out infinite alternate;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes guide-float {
+  from {
+    transform: translateY(2.4%);
+  }
+  to {
+    transform: translateY(-2.8%);
+  }
+}
+
+@keyframes guide-ground {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+}
+
+@keyframes guide-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes guide-talk {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.62);
+  }
+}
+
+@keyframes guide-talk-arc {
+  from {
+    stroke-width: 3;
+  }
+  to {
+    stroke-width: 2.1;
+  }
+}
+
+@keyframes guide-scan {
+  from {
+    transform: translateX(-17px);
+  }
+  to {
+    transform: translateX(17px);
+  }
+}
+
+@keyframes guide-lamp {
+  from {
+    fill: var(--gold-deep);
+  }
+  to {
+    fill: var(--gold-pale);
+  }
+}
+
+@keyframes guide-aura {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes guide-nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(3.5%);
+  }
+}
+
+@keyframes guide-orbit {
+  to {
+    transform: rotateX(var(--tilt)) rotateZ(360deg);
+  }
+}
+
+@keyframes guide-orbit-counter {
+  from {
+    transform: rotateZ(0deg) rotateX(calc(var(--tilt) * -1));
+  }
+  to {
+    transform: rotateZ(-360deg) rotateX(calc(var(--tilt) * -1));
+  }
+}

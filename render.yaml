@@ -1,0 +1,48 @@
+# Render Blueprint for the TraceWise API (backend only).
+# The frontend is deployed separately on Vercel (see vercel.json and the README).
+#
+# Nothing here connects an account or creates a resource by itself: Render only
+# reads this file when you create a Blueprint / service from the repository.
+#
+# Root directory: leave it as the REPOSITORY ROOT. The lockfile lives there
+# (npm workspaces), and "--workspace server" installs only the backend.
+
+services:
+  - type: web
+    name: tracewise-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --workspace server
+    startCommand: npm run start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      # @google/genai needs Node 22 or newer.
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Real generative AI. Mock mode is refused in production anyway.
+      - key: AI_PROVIDER
+        value: gemini
+      - key: ALLOW_MOCK_AI
+        value: "false"
+      # Optional labelled rule-based fallback for Gemini outages. Turn on only if
+      # your hackathon rules allow it (see README).
+      - key: ENABLE_EMERGENCY_FALLBACK
+        value: "false"
+      # Model names change over time: check https://ai.google.dev/gemini-api/docs/models
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_THINKING_LEVEL
+        value: low
+      - key: SESSION_TTL_MINUTES
+        value: "60"
+      # Secrets and deployment-specific values: Render asks for these in the
+      # dashboard, so they never live in the repository.
+      - key: GEMINI_API_KEY
+        sync: false
+      # The exact URL of the deployed frontend, e.g. https://your-app.vercel.app
+      # (no trailing path). Several origins may be comma-separated.
+      - key: CLIENT_ORIGIN
+        sync: false
+      # PORT is set by Render automatically. Do not define it here.

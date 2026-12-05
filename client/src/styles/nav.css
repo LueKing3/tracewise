@@ -1,0 +1,193 @@
+/* Top navigation bar and run progress meters.
+   Sits flush at the top as a machined graphite rail with recessed meter wells
+   and champagne-gold charge cells. */
+
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) auto minmax(220px, 1fr);
+  align-items: center;
+  gap: 10px 20px;
+  min-height: var(--nav-h);
+  padding: 10px 24px;
+  background:
+    var(--brushed) 0 0 / 480px 160px,
+    linear-gradient(180deg, #1d2125 0%, #14171a 60%, #101215 100%);
+  border-bottom: 1px solid var(--line-hard);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(194, 161, 107, 0.16),
+    0 12px 28px -12px rgba(0, 0, 0, 0.85);
+}
+
+.topnav__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.topnav__logo {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: transparent;
+  background: linear-gradient(180deg, #faf1db 0%, #dfc48e 56%, #b29058 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.8));
+}
+
+.topnav__context {
+  font-family: var(--font-tech);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Progress meters ---------- */
+
+.meters {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--r-2);
+  background: var(--metal-well);
+  box-shadow: var(--depth-recessed);
+  overflow: hidden;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 6px 14px;
+}
+
+.meter + .meter {
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.meter dt {
+  grid-column: 1 / -1;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.meter dd {
+  font-family: var(--font-tech);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+
+.meter dd span {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.meter__scale {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.meter__scale i {
+  display: block;
+  width: 11px;
+  height: 5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8);
+  transition:
+    background var(--t-panel) var(--ease-out),
+    box-shadow var(--t-panel) var(--ease-out);
+}
+
+.meter__scale i.charged {
+  background: linear-gradient(180deg, var(--gold-pale) 0%, var(--gold) 100%);
+  box-shadow:
+    0 0 0 1px rgba(228, 203, 154, 0.35),
+    0 0 8px rgba(214, 180, 122, 0.45);
+}
+
+/* ---------- Actions ---------- */
+
+.topnav__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .topnav {
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    padding: 10px 16px;
+  }
+
+  .meters {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+  }
+
+  .meter {
+    flex: 1 1 0;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 720px) {
+  .topnav {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .topnav__logo {
+    font-size: 1.5rem;
+  }
+
+  .topnav__actions {
+    justify-content: stretch;
+  }
+
+  .topnav__actions .btn {
+    flex: 1 1 0;
+  }
+
+  .meters {
+    grid-row: auto;
+    width: 100%;
+  }
+
+  .meter {
+    padding: 6px 8px;
+    column-gap: 6px;
+  }
+
+  .meter__scale i {
+    width: 8px;
+  }
+}

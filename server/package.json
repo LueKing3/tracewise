@@ -1,0 +1,24 @@
+{
+  "name": "@tracewise/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TraceWise API: Express backend, tutoring state machine and Gemini integration.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-reporter=spec"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "zod": "^4.6.7"
+  }
+}

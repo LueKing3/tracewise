@@ -1,0 +1,109 @@
+/* TraceWise design tokens.
+   Art direction: dimensional industrial surfaces. Graphite, brushed steel and a
+   restrained champagne-gold accent. Depth has four levels, used consistently:
+     1 foundation  the page itself
+     2 recessed    wells: inputs, readouts, the tray floor
+     3 raised      consoles and panels
+     4 floating    keys, plates, lifted tiles */
+
+:root {
+  color-scheme: dark;
+
+  /* Foundation and surfaces */
+  --bg: #0f1113;
+  --graphite: #15181b;
+  --raised: #202428;
+  --raised-hi: #292e32;
+  --well: #0a0c0d;
+  --well-hi: #101214;
+
+  /* Metals */
+  --silver: #a7aaac;
+  --silver-hi: #d9dbdc;
+  --silver-lo: #6b7074;
+  --gold: #c2a16b;
+  --gold-hi: #e4cb9a;
+  --gold-pale: #f3e7c9;
+  --gold-lo: #8c6f43;
+  --gold-deep: #4f3d20;
+
+  /* Text */
+  --text: #eae8e2;
+  --text-soft: #c6c7c4;
+  --text-muted: #969b9f;
+  --text-faint: #6a6f73;
+  --ink: #17130b; /* text on gold and silver plates */
+
+  /* Lines */
+  --line: #3c4144;
+  --line-soft: #2a2e31;
+  --line-hard: #060708;
+
+  /* Signals, used sparingly */
+  --alert: #cf8f80;
+  --alert-soft: rgba(207, 143, 128, 0.1);
+  --amber: #d6a85f;
+  --amber-soft: rgba(214, 168, 95, 0.09);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', 'Times New Roman', Georgia, serif;
+  --font-ui: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-tech: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Radii */
+  --r-1: 3px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-pill: 999px;
+
+  /* Level 2: recessed. Dark inner shadow from above, a lit lip below. */
+  --depth-recessed:
+    inset 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.055);
+  /* Level 3: raised. Lit top edge, dark bottom edge, a tight contact shadow and a long soft one. */
+  --depth-raised:
+    inset 0 1px 0 rgba(255, 255, 255, 0.075), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 0 rgba(0, 0, 0, 0.7),
+    0 8px 16px -10px rgba(0, 0, 0, 0.6), 0 26px 48px -24px rgba(0, 0, 0, 0.9);
+  /* Level 4: floating. */
+  --depth-float:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 0 rgba(0, 0, 0, 0.6), 0 10px 18px -10px rgba(0, 0, 0, 0.85);
+  --depth-float-hi:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 rgba(0, 0, 0, 0.55), 0 16px 26px -12px rgba(0, 0, 0, 0.9);
+
+  /* Materials */
+  --brushed: url('../assets/brushed.svg');
+  --grain: url('../assets/grain.svg');
+  --metal-panel: linear-gradient(180deg, #212529 0%, #191c1f 42%, #141719 100%);
+  --metal-key: linear-gradient(180deg, #2c3135 0%, #1e2225 55%, #181b1e 100%);
+  --metal-plate: linear-gradient(180deg, #ecdfc1 0%, #d2bb8d 40%, #ae9060 76%, #c1a473 100%);
+  --metal-well: linear-gradient(180deg, #08090a 0%, #0f1112 100%);
+  /* Edge light: bright where the rim faces the light, dark where it turns away. */
+  --rim-gold: linear-gradient(145deg, #e9d3a3 0%, #b4935d 30%, #57441f 64%, #9a7c4a 100%);
+  --rim-gold-soft: linear-gradient(
+    145deg,
+    rgba(233, 211, 163, 0.75) 0%,
+    rgba(180, 147, 93, 0.3) 30%,
+    rgba(87, 68, 31, 0.25) 64%,
+    rgba(154, 124, 74, 0.45) 100%
+  );
+  --rim-steel: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.07) 30%,
+    rgba(0, 0, 0, 0.3) 64%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+
+  /* Motion */
+  --t-micro: 150ms;
+  --t-panel: 280ms;
+  --t-enter: 440ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --ease-inout: cubic-bezier(0.62, 0.04, 0.2, 1);
+  --ease-lift: cubic-bezier(0.3, 1.35, 0.5, 1);
+
+  /* Layout */
+  --nav-h: 68px;
+  --gutter: 20px;
+  --page-max: 1520px;
+}
